@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+runs/
+datasets/
+weights/
+*.pt
+*.pth
+*.cache
+*.log
+*manifest.json
+.env

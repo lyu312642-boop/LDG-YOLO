@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ldg-yolo"
+version = "0.1.0"
+description = "LDG-YOLO for small-object detection and assisted rider-head screening"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "AGPL-3.0-only"}
+dependencies = ["ultralytics==8.3.138", "torch>=2.2", "PyYAML>=6", "Pillow>=9"]
+
+[project.scripts]
+ldg-yolo = "ldg_yolo.cli:main"
+
+[tool.setuptools]
+license-files = ["LICENSE", "licenses/*.txt"]
+
+[tool.setuptools.packages.find]
+include = ["ldg_yolo*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+ldg_yolo = ["configs/*.yaml"]
