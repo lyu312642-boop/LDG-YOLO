@@ -1,0 +1,38 @@
+nc: 3
+scale: s
+scales:
+  s: [0.5, 0.5, 1024]
+
+# The final stage argument on backbone C3k2 layers enables SDRE.
+backbone:
+  - [-1, 1, Conv, [64, 3, 2]]
+  - [-1, 1, Conv, [128, 3, 2]]
+  - [-1, 2, C3k2, [256, false, 0.25, 1, true, 2]]
+  - [-1, 1, Conv, [256, 3, 2]]
+  - [-1, 2, C3k2, [512, false, 0.25, 1, true, 4]]
+  - [-1, 1, Conv, [512, 3, 2]]
+  - [-1, 2, C3k2, [512, true, 0.5, 1, true, 6]]
+  - [-1, 1, Conv, [1024, 3, 2]]
+  - [-1, 2, C3k2, [1024, true, 0.5, 1, true, 8]]
+  - [-1, 1, SPPF, [1024, 5]]
+  - [-1, 2, C2PSA, [1024]]
+
+# The Concat entries with branch widths instantiate CDSF. Its gate channels
+# follow the listed input order. P2 branches from L16 after the PAN path.
+head:
+  - [-1, 1, DynamicUpsample, [512, 2, 11]]
+  - [[-1, 6], 1, Concat, [1, true, 512, 256, 12]]
+  - [-1, 2, C3k2, [512, false]]
+  - [-1, 1, DynamicUpsample, [256, 2, 14]]
+  - [[-1, 4], 1, Concat, [1, true, 256, 256, 15]]
+  - [-1, 2, C3k2, [256, false]]
+  - [-1, 1, Conv, [256, 3, 2]]
+  - [[-1, 13], 1, Concat, [1, true, 128, 256, 18]]
+  - [-1, 2, C3k2, [512, false]]
+  - [-1, 1, Conv, [512, 3, 2]]
+  - [[-1, 10], 1, Concat, [1, true, 256, 512, 21]]
+  - [-1, 2, C3k2, [1024, true]]
+  - [16, 1, DynamicUpsample, [128, 2, 23]]
+  - [[23, 2], 1, Concat, [1, true, 128, 128, 24]]
+  - [-1, 2, C3k2, [256, false]]
+  - [[25, 16, 19, 22], 1, Detect, [nc]]
