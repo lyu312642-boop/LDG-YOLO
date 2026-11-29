@@ -22,7 +22,7 @@ The three-class model has 9,957,609 parameters. The reference run used Ultralyti
 
 ## RiderHead
 
-Prepare a YOLO dataset YAML with the three classes in this order: `Cyclists`, `helmet`, `no helmet`. See `ldg_yolo/configs/riderhead.example.yaml`. Generate the crop plan from the training images and their labels.
+Prepare a YOLO dataset YAML with `train` and `val` paths and the three classes in this order: `Cyclists`, `helmet`, `no helmet`. See `ldg_yolo/configs/riderhead.example.yaml`. Generate the crop plan from the training images and their labels.
 
 ```sh
 ldg-yolo prepare-sva --images data/RiderHead/train/images \
@@ -48,7 +48,7 @@ ldg-yolo train --data data/VisDrone2019/data.yaml --model ldg-yolo \
 
 ## Evaluate and predict
 
-Use a portable `best960.pt` produced by `ldg-yolo train` or a matching exported checkpoint. The commands below evaluate RiderHead validation, measure the offline review queue, save image predictions, and measure CUDA forward latency. Use `--max-det 1000` when evaluating the public-data checkpoints.
+Use a portable `best960.pt` produced by `ldg-yolo train` or a matching exported checkpoint. Both `val` and `workload` use the `val` split from the dataset YAML for AP and offline review-queue evaluation, respectively. Use `--max-det 1000` when evaluating the public-data checkpoints.
 
 ```sh
 ldg-yolo val --weights runs/riderhead-ldg/weights/best960.pt --data data/RiderHead/data.yaml
