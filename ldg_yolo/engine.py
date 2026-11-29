@@ -29,6 +29,8 @@ PUBLIC = dict(batch=8, optimizer='SGD', lr0=.01, momentum=.937, translate=.1, sc
 
 
 def eval_args(data, split='val', device='0', imgsz=960, max_det=300, workers=0):
+    if split != 'val':
+        raise ValueError('Evaluation requires the validation split (val)')
     return dict(data=str(data), split=split, device=device, imgsz=imgsz, max_det=max_det,
                 batch=8, workers=workers, rect=False, half=False, conf=.001, iou=.7,
                 plots=False, save_json=False, verbose=False)
@@ -122,6 +124,7 @@ class PaperTrainer(DetectionTrainer):
         if self.recipe == 'riderhead':
             args = deepcopy(self.args)
             args.imgsz = 640
+            # Ultralytics stores the validation dataloader in self.test_loader.
             return FP32LossValidator(self.test_loader, args=args, save_dir=self.save_dir, _callbacks=self.callbacks)
         return DetectionValidator(args=eval_args(self.args.data, device=self.args.device, max_det=1000, workers=4),
                                   save_dir=self.save_dir / 'validation960')
