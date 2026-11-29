@@ -55,11 +55,11 @@ def main(argv=None):
     training.add_argument('--project', type=Path, default=Path('runs'))
     training.add_argument('--name', default='train')
 
-    evaluation = _checkpoint_command(commands, 'val', 'Evaluate AP on a dataset split')
-    workload = _checkpoint_command(commands, 'workload', 'Evaluate the offline review queue at fixed FPPI')
+    evaluation = _checkpoint_command(commands, 'val', 'Evaluate AP on the validation split')
+    workload = _checkpoint_command(commands, 'workload', 'Evaluate the validation review queue at fixed FPPI')
     for command in (evaluation, workload):
         command.add_argument('--data', type=Path, required=True)
-        command.add_argument('--split', choices=('val', 'test'), default='val')
+        command.add_argument('--split', choices=('val',), default='val')
         command.add_argument('--output', type=Path)
     evaluation.add_argument('--max-det', type=int, default=300)
 
